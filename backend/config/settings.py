@@ -42,7 +42,6 @@ CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
-    "sitecheck",
     
     "django.contrib.admin",
     "django.contrib.auth",
