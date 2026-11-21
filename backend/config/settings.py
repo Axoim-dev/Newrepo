@@ -39,16 +39,17 @@ CORS_ALLOWED_ORIGINS = [
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
 
-INSTALLED_APPS = [
-    "corsheaders",
-    "rest_framework",
-    
+INSTALLED_APPS = [    
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
+
+    "corsheaders",
+    "rest_framework",
 ]
 
 MIDDLEWARE = [
