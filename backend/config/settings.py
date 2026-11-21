@@ -36,17 +36,18 @@ CORS_ALLOWED_ORIGINS = [
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
 
-INSTALLED_APPS = [
-    "corsheaders",
-    "rest_framework",
-    "sitecheck",
-    
+INSTALLED_APPS = [    
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
+
+    "corsheaders",
+    "rest_framework",
+    "sitecheck",
 ]
 
 MIDDLEWARE = [
@@ -85,8 +86,12 @@ ASGI_APPLICATION = "config.asgi.application"
 # with PostgreSQL settings when the project moves beyond the sample.
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "autech",
+        "USER": "postgres",
+        "PASSWORD": os.environ.get("DB_PASSWORD"),
+        "HOST": "localhost",
+        "PORT": "5432",
     }
 }
 
