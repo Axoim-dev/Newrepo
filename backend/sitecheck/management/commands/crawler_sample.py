@@ -8,6 +8,7 @@ class Command(BaseCommand):
         parser.add_argument("path")
 
     def handle(self, *args, **opts):
+        SiteVisit.objects.all().delete()
         for line in open(opts["path"]):
             domain = line.strip().lower()
             if not domain:

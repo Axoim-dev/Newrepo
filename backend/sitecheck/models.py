@@ -12,3 +12,4 @@ class SiteVisit(models.Model):
     phone_hint = models.CharField(max_length=20, null=True)
     postcode = models.CharField(max_length=4, null=True)
     technologies = ArrayField(models.CharField(max_length=50), default=list)
+    robots_allow = models.BooleanField(null=True)

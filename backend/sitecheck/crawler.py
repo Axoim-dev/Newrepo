@@ -13,11 +13,15 @@ def check_robots(domain):
     except Exception:
         return True
 def check_site(domain):
-    result = {"domain":domain, "http_status":None, "error":None, "technologies":[]}
+    result = {"domain":domain, "http_status":None, "error":None, "robots_allow":None, "technologies":[]}
     try:
-        if not check_robots(domain):
-            result["error"] = "Robots disallow"
+        robots_allow = check_robots(domain)
+        if not robots_allow:
+            result["robots_allow"] = False
+            result["error"] = "robots_disallow"
             return result
+        elif robots_allow:
+            result["robots_allow"] = True
 
         r = httpx.get(f"https://{domain}/", headers={"User-Agent":UA},
                        timeout=10, follow_redirects=True)
