@@ -1,3 +1,4 @@
+import html as htmllib
 import re
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
@@ -18,9 +19,19 @@ META_REFRESH = re.compile(
 )
 JS_REDIRECT = re.compile(r'(?:window\.)?location(?:\.href)?\s*=\s*["\']([^"\']+)["\']', re.I)
 TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
-CHALLENGE = re.compile(
-    r"just a moment|checking your browser|captcha|access denied|attention required|"
-    r"are you a robot|verify you are human|enable javascript and cookies|security check",
+
+# Phrases that mean "bot check" when they appear in the <title>.
+CHALLENGE_TITLE = re.compile(
+    r"just a moment|one moment, please|checking your browser|captcha|access denied|"
+    r"attention required|are you a robot|verify you are human|security check|"
+    r"please wait|ddos protection",
+    re.I,
+)
+# Stricter phrases for the body of small pages. 'captcha' is left out on purpose:
+# small real sites often have a reCAPTCHA on a contact form.
+CHALLENGE_BODY = re.compile(
+    r"just a moment|one moment, please|checking your browser|enable javascript and cookies|"
+    r"verify you are human|are you a robot|attention required",
     re.I,
 )
 
@@ -59,19 +70,23 @@ def page_title(html):
     m = TITLE.search(html)
     if not m:
         return None
-    return re.sub(r"\s+", " ", m.group(1)).replace("\x00", "").strip()[:200]
+    t = htmllib.unescape(m.group(1))
+    return re.sub(r"\s+", " ", t).replace("\x00", "").strip()[:200] or None
 
 
 def looks_like_challenge(html, title):
-    """Small interstitial / bot-check pages. Big real pages often mention 'captcha', so only
-    look at the title, or at the whole body when the page is small."""
-    if title and CHALLENGE.search(title):
+    if title and CHALLENGE_TITLE.search(title):
         return True
-    if len(html) < 20_000 and CHALLENGE.search(html):
+    if len(html) < 20_000 and CHALLENGE_BODY.search(html):
         return True
     if not title and len(html) < 5_000:
         return True
     return False
+
+
+def bare_host(url):
+    host = urlparse(str(url)).hostname
+    return re.sub(r"^www\.", "", host) if host else None
 
 
 def check_site(domain):
@@ -100,7 +115,7 @@ def check_site(domain):
         headers = "\n".join(f"{k}: {v}" for k, v in r.headers.items())
         title = page_title(html)
         result["http_status"] = r.status_code
-        result["final_domain"] = urlparse(str(r.url)).hostname
+        result["final_domain"] = bare_host(r.url)
         result["title"] = title
         result["html_len"] = len(html)
 
@@ -108,8 +123,8 @@ def check_site(domain):
             result["error"] = "blocked"
         elif r.status_code != 200:
             result["error"] = f"http_{r.status_code}"
-        # elif looks_like_challenge(html, title):
-        #     result["error"] = "suspect"
+        elif looks_like_challenge(html, title):
+            result["error"] = "suspect"
         else:
             result["technologies"] = normalise(detect(html, headers))
             result.update(locate(html))
