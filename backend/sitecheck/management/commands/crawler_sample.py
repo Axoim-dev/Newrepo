@@ -9,7 +9,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         SiteVisit.objects.all().delete()
-        for line in open(opts["path"]).readlines()[:20]:
+        for line in open(opts["path"]):
             line = line.replace("\n", "")
             domain = line.strip().lower()
             if not domain:

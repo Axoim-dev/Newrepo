@@ -13,7 +13,7 @@ class SiteVisit(models.Model):
     error = models.CharField(max_length=100, null=True)
 
     phone_hint = models.CharField(max_length=20, null=True)
-    postcode = models.CharField(max_length=4, null=True)
+    postcodes = ArrayField(models.CharField(max_length=4), default=list)
     state = models.CharField(max_length=3, null=True)
     state_source = models.CharField(max_length=10, null=True)
     final_domain = models.CharField(max_length=255, null=True)
