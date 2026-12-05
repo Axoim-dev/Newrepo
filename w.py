@@ -21,6 +21,7 @@ def registrable(host: str):
 
 
 def main(target: int, out_path: str):
+    out_path = "backend/"+out_path
     with httpx.Client(headers={"User-Agent": UA}, timeout=120) as c:
         crawl = c.get("https://index.commoncrawl.org/collinfo.json").json()[0]["id"]   # latest crawl
         base = f"https://index.commoncrawl.org/{crawl}-index"
